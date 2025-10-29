@@ -18,8 +18,8 @@ from typing import List, Dict, Any, Optional
 import logging
 
 # Set environment variables for configuration
-os.environ["OPENAI_API_KEY"] = ""
-os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///./queel.db"
+os.environ.setdefault("OPENAI_API_KEY", "")  # Set via environment variable
+os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///./queel.db")
 
 from queel.agents.auto_networking import AutoNetworkingAgent, NetworkingGoal
 from queel.agents.deep_exploration import DeepExplorationAgent
