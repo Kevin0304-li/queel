@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queel - AI-Powered Career & Hiring Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tagline {
+            font-size: 1.3em;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .user-selector {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .user-selector h3 {
+            margin-bottom: 15px;
+            color: #1e3c72;
+            font-size: 1.2em;
+        }
+
+        .user-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .user-btn {
+            padding: 12px 24px;
+            border: 2px solid #1e3c72;
+            background: white;
+            color: #1e3c72;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .user-btn:hover {
+            background: #1e3c72;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+        }
+
+        .user-btn.active {
+            background: #1e3c72;
+            color: white;
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.4);
+        }
+
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .agent-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+        }
+
+        .agent-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        .agent-icon {
+            font-size: 2.5em;
+        }
+
+        .agent-title {
+            flex: 1;
+        }
+
+        .agent-title h2 {
+            color: #1e3c72;
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .agent-title p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .test-button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .test-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(30, 60, 114, 0.4);
+        }
+
+        .test-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .results.hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #1e3c72;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1e3c72;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .match-item {
+            background: white;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #1e3c72;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .match-name {
+            font-weight: 600;
+            color: #1e3c72;
+            font-size: 1.15em;
+        }
+
+        .match-score {
+            background: #1e3c72;
+            color: white;
+            padding: 5px 14px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .match-headline {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .match-rationale {
+            color: #555;
+            font-size: 0.9em;
+            line-height: 1.6;
+            padding: 12px;
+            background: #f0f4f8;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .match-intro {
+            color: #1e3c72;
+            font-size: 0.85em;
+            font-style: italic;
+            padding: 10px;
+            background: #e8f0ff;
+            border-radius: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #e8f0ff;
+            color: #1e3c72;
+            border-radius: 12px;
+            font-size: 0.75em;
+            margin-right: 6px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1e3c72;
+            font-weight: 600;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+            opacity: 0.95;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .breakdown {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .breakdown-item {
+            background: #e8f0ff;
+            padding: 7px 14px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            color: #1e3c72;
+            font-weight: 600;
+        }
+
+        .job-type-badge {
+            background: #4caf50;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💼 Queel Career Platform</h1>
+            <p class="tagline">AI-Powered Career Development & Intelligent Hiring</p>
+        </header>
+
+        <div class="user-selector">
+            <h3>👤 Select Your Profile:</h3>
+            <div class="user-buttons">
+                <button class="user-btn active" onclick="selectUser('alice_chen')">Alice Chen - Senior Data Scientist</button>
+                <button class="user-btn" onclick="selectUser('bob_johnson')">Bob Johnson - ML Engineer</button>
+                <button class="user-btn" onclick="selectUser('carol_williams')">Carol Williams - Product Manager</button>
+                <button class="user-btn" onclick="selectUser('david_brown')">David Brown - Software Engineer</button>
+                <button class="user-btn" onclick="selectUser('eve_davis')">Eve Davis - UX Designer</button>
+                <button class="user-btn" onclick="selectUser('frank_miller')">Frank Miller - DevOps Engineer</button>
+                <button class="user-btn" onclick="selectUser('grace_lee')">Grace Lee - Marketing Manager</button>
+                <button class="user-btn" onclick="selectUser('henry_wilson')">Henry Wilson - Security Analyst</button>
+            </div>
+        </div>
+
+        <div class="agents-grid">
+            <!-- Professional Networking -->
+            <div class="agent-card">
+                <div class="agent-header">
+                    <div class="agent-icon">🤝</div>
+                    <div class="agent-title">
+                        <h2>Professional Networking</h2>
+                        <p>Connect with peers, mentors & industry leaders</p>
+                    </div>
+                    <button class="test-button" onclick="testAutoNetworking()">Find Connections</button>
+                </div>
+                <div id="networking-results" class="results hidden"></div>
+            </div>
+
+            <!-- Job Search Assistant -->
+            <div class="agent-card">
+                <div class="agent-header">
+                    <div class="agent-icon">🔍</div>
+                    <div class="agent-title">
+                        <h2>Job Search Assistant</h2>
+                        <p>Find people who can help with your career goals</p>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>What are you looking for?</label>
+                    <input type="text" id="exploration-query" placeholder="e.g., Who can help me get a job at Google?" value="Who can help me transition into ML engineering?">
+                </div>
+                <button class="test-button" onclick="testDeepExploration()">Search Network</button>
+                <div id="exploration-results" class="results hidden"></div>
+            </div>
+
+            <!-- Career Development -->
+            <div class="agent-card">
+                <div class="agent-header">
+                    <div class="agent-icon">📈</div>
+                    <div class="agent-title">
+                        <h2>Career Development</h2>
+                        <p>Get your personalized career roadmap</p>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Your Target Role:</label>
+                    <input type="text" id="target-role" placeholder="e.g., Senior ML Engineer" value="VP of Engineering">
+                </div>
+                <button class="test-button" onclick="testCareerGuidance()">Get Career Plan</button>
+                <div id="career-results" class="results hidden"></div>
+            </div>
+
+            <!-- Intelligent Hiring -->
+            <div class="agent-card">
+                <div class="agent-header">
+                    <div class="agent-icon">💼</div>
+                    <div class="agent-title">
+                        <h2>Intelligent Hiring</h2>
+                        <p>AI-powered candidate matching & recruitment</p>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Job Title:</label>
+                    <input type="text" id="job-title" placeholder="e.g., Senior ML Engineer" value="Senior Product Manager">
+                </div>
+                <div class="input-group">
+                    <label>Job Description:</label>
+                    <textarea id="job-description" rows="2" placeholder="Brief description...">Seeking experienced product manager with strong AI/ML background and proven track record in tech products</textarea>
+                </div>
+                <button class="test-button" onclick="testHiring()">Find Candidates</button>
+                <div id="hiring-results" class="results hidden"></div>
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>Queel AI Career Platform</strong> - Powered by OpenAI GPT-3.5-Turbo & Advanced ML Algorithms</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">Real-time AI processing for career development and intelligent hiring</p>
+        </footer>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000';
+        let currentUser = 'alice_chen';
+
+        function selectUser(userId) {
+            currentUser = userId;
+            document.querySelectorAll('.user-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Clear all results when switching users
+            document.querySelectorAll('.results').forEach(div => {
+                div.classList.add('hidden');
+                div.innerHTML = '';
+            });
+        }
+
+        async function testAutoNetworking() {
+            const resultsDiv = document.getElementById('networking-results');
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Finding your professional connections...</p></div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/auto-networking/${currentUser}?top_k=5`);
+                const data = await response.json();
+
+                if (data.suggestions && data.suggestions.length > 0) {
+                    let html = '<h3 style="margin-bottom: 15px; color: #1e3c72;">Your Recommended Connections:</h3>';
+                    
+                    data.suggestions.forEach((match, index) => {
+                        html += `
+                            <div class="match-item">
+                                <div class="match-header">
+                                    <div class="match-name">${index + 1}. ${match.name}</div>
+                                    <div class="match-score">Match: ${(parseFloat(match.score) * 100).toFixed(0)}%</div>
+                                </div>
+                                <div class="match-headline">📋 ${match.headline}</div>
+                                <div class="match-rationale">💡 <strong>Why connect:</strong> ${match.rationale}</div>
+                                <div class="match-intro">✉️ <strong>Suggested message:</strong> ${match.intro}</div>
+                                ${match.match_breakdown ? `
+                                    <div class="breakdown">
+                                        <div class="breakdown-item">Skills: ${(match.match_breakdown.skill_overlap * 100).toFixed(0)}%</div>
+                                        <div class="breakdown-item">Goals: ${(match.match_breakdown.goal_alignment * 100).toFixed(0)}%</div>
+                                        <div class="breakdown-item">Experience: ${(match.match_breakdown.experience_match * 100).toFixed(0)}%</div>
+                                        ${match.confidence ? `<div class="breakdown-item">Confidence: ${(parseFloat(match.confidence) * 100).toFixed(0)}%</div>` : ''}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    });
+                    
+                    resultsDiv.innerHTML = html;
+                } else {
+                    resultsDiv.innerHTML = '<div class="error">No connections found. Try rebuilding the index or adding more users.</div>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testDeepExploration() {
+            const query = document.getElementById('exploration-query').value;
+            const resultsDiv = document.getElementById('exploration-results');
+            
+            if (!query) {
+                alert('Please enter your career question');
+                return;
+            }
+
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Searching our professional network...</p></div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/deep-exploration/query?user_id=${currentUser}&query=${encodeURIComponent(query)}&top_k=5`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+
+                // Check for errors or missing data
+                if (!response.ok || !data.relevant_people || data.relevant_people.length === 0) {
+                    resultsDiv.innerHTML = `<div class="error">No results found. ${data.detail || 'Please try a different query.'}</div>`;
+                    return;
+                }
+
+                let html = `
+                    <div class="success">
+                        <strong>Search Intent:</strong> ${data.intent || 'Career Search'} | <strong>Found:</strong> ${data.total_matches || data.relevant_people.length} relevant professionals
+                    </div>
+                    <h3 style="margin: 15px 0; color: #1e3c72;">People Who Can Help:</h3>
+                `;
+
+                data.relevant_people.forEach((person, index) => {
+                    html += `
+                        <div class="match-item">
+                            <div class="match-header">
+                                <div class="match-name">${index + 1}. ${person.name}</div>
+                                <div class="match-score">${(person.score * 100).toFixed(0)}% relevant</div>
+                            </div>
+                            <div class="match-headline">📋 ${person.headline || 'No headline provided'}</div>
+                            ${person.skills && person.skills.length > 0 ? `
+                                <div style="margin-top: 10px;">
+                                    <strong>Key Skills:</strong><br>
+                                    ${person.skills.slice(0, 6).map(s => `<span class="badge">${s}</span>`).join('')}
+                                </div>
+                            ` : ''}
+                            ${person.goals && person.goals.length > 0 ? `
+                                <div style="margin-top: 10px;">
+                                    <strong>Professional Goals:</strong><br>
+                                    ${person.goals.slice(0, 4).map(g => `<span class="badge">${g}</span>`).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+
+                if (data.explanation) {
+                    html += `<div class="match-rationale" style="margin-top: 15px;"><strong>AI Analysis:</strong><br>${data.explanation}</div>`;
+                }
+
+                resultsDiv.innerHTML = html;
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testCareerGuidance() {
+            const targetRole = document.getElementById('target-role').value;
+            const resultsDiv = document.getElementById('career-results');
+            
+            if (!targetRole) {
+                alert('Please enter your target role');
+                return;
+            }
+
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Creating your personalized career roadmap...</p></div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/career-guidance/roadmap?user_id=${currentUser}&target_role=${encodeURIComponent(targetRole)}`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+
+                // Check for errors
+                if (!response.ok || !data.roadmap) {
+                    resultsDiv.innerHTML = `<div class="error">Failed to generate career roadmap. ${data.detail || 'Please try again.'}</div>`;
+                    return;
+                }
+
+                let html = `
+                    <div class="success">
+                        <strong>Career Goal:</strong> ${data.target_role || targetRole} | <strong>Current Role:</strong> ${data.current_profile?.headline || 'N/A'}
+                    </div>
+                    <div class="match-item">
+                        <h4 style="color: #1e3c72; margin-bottom: 10px;">📋 Your Career Roadmap</h4>
+                        <div style="white-space: pre-wrap; line-height: 1.7;">${data.roadmap}</div>
+                    </div>
+                `;
+
+                if (data.skill_gaps && data.skill_gaps.length > 0) {
+                    html += `
+                        <div class="match-item">
+                            <h4 style="color: #1e3c72; margin-bottom: 10px;">🎯 Skills to Develop</h4>
+                            ${data.skill_gaps.map(skill => `<span class="badge">${skill}</span>`).join('')}
+                        </div>
+                    `;
+                }
+
+                if (data.certifications_and_education) {
+                    const certs = data.certifications_and_education;
+                    if (certs.certifications && certs.certifications.length > 0) {
+                        html += `
+                            <div class="match-item">
+                                <h4 style="color: #1e3c72; margin-bottom: 10px;">📜 Recommended Certifications</h4>
+                                <ul style="margin-left: 20px; line-height: 2;">
+                                    ${certs.certifications.map(c => `<li>${c}</li>`).join('')}
+                                </ul>
+                            </div>
+                        `;
+                    }
+                    if (certs.courses && certs.courses.length > 0) {
+                        html += `
+                            <div class="match-item">
+                                <h4 style="color: #1e3c72; margin-bottom: 10px;">📚 Recommended Learning</h4>
+                                ${certs.courses.map(course => `<span class="badge">${course}</span>`).join('')}
+                            </div>
+                        `;
+                    }
+                }
+
+                if (data.recommended_company_types) {
+                    const companies = data.recommended_company_types;
+                    if ((companies.company_types && companies.company_types.length > 0) || 
+                        (companies.industries && companies.industries.length > 0)) {
+                        html += `<div class="match-item">`;
+                        if (companies.company_types && companies.company_types.length > 0) {
+                            html += `
+                                <h4 style="color: #1e3c72; margin-bottom: 10px;">🏢 Target Companies</h4>
+                                ${companies.company_types.map(type => `<span class="badge">${type}</span>`).join('')}
+                            `;
+                        }
+                        if (companies.industries && companies.industries.length > 0) {
+                            html += `
+                                <h4 style="color: #1e3c72; margin: 15px 0 10px;">🏭 Target Industries</h4>
+                                ${companies.industries.map(ind => `<span class="badge">${ind}</span>`).join('')}
+                            `;
+                        }
+                        html += `</div>`;
+                    }
+                }
+
+                if (data.role_models && data.role_models.length > 0) {
+                    html += `
+                        <div class="match-item">
+                            <h4 style="color: #1e3c72; margin-bottom: 10px;">👥 People to Learn From</h4>
+                            ${data.role_models.map(rm => `<div style="margin-bottom: 8px;">• <strong>${rm.name}</strong> - ${rm.headline}</div>`).join('')}
+                        </div>
+                    `;
+                }
+
+                resultsDiv.innerHTML = html;
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testHiring() {
+            const jobTitle = document.getElementById('job-title').value;
+            const jobDescription = document.getElementById('job-description').value;
+            const resultsDiv = document.getElementById('hiring-results');
+            
+            if (!jobTitle || !jobDescription) {
+                alert('Please fill in job title and description');
+                return;
+            }
+
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Sourcing and evaluating candidates...</p></div>';
+
+            try {
+                const jobData = {
+                    job_id: `job_${Date.now()}`,
+                    title: jobTitle,
+                    description: jobDescription,
+                    requirements: jobDescription.toLowerCase().includes('ml') || jobDescription.toLowerCase().includes('data') 
+                        ? ['python', 'machine learning', 'data analysis', 'product strategy'] 
+                        : ['product management', 'user research', 'analytics', 'leadership'],
+                    company: 'Your Company'
+                };
+
+                const response = await fetch(`${API_BASE}/hiring/jobs?auto_source=true&auto_invite=true`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(jobData)
+                });
+                const data = await response.json();
+
+                // Check for errors
+                if (!response.ok || !data.job_title) {
+                    resultsDiv.innerHTML = `<div class="error">Failed to process job posting. ${data.detail || 'Please try again.'}</div>`;
+                    return;
+                }
+
+                let html = `
+                    <div class="success">
+                        <strong>Position:</strong> ${data.job_title} at ${data.company}<br>
+                        <strong>Candidates Sourced:</strong> ${data.sourced_candidates || 0} | 
+                        <strong>Open to Work:</strong> ${data.open_to_work_candidates || 0} | 
+                        <strong>Invitations Sent:</strong> ${data.invitations_sent || 0}
+                    </div>
+                `;
+
+                if (data.invited_candidates && data.invited_candidates.length > 0) {
+                    html += '<h3 style="margin: 15px 0; color: #1e3c72;">📧 Candidates Invited to Apply:</h3>';
+                    data.invited_candidates.forEach((candidate, index) => {
+                        html += `
+                            <div class="match-item">
+                                <div class="match-header">
+                                    <div class="match-name">✉️ ${candidate.name}</div>
+                                    <span class="job-type-badge">INVITED</span>
+                                </div>
+                                <div class="match-headline">📋 ${candidate.headline}</div>
+                                <div class="match-intro" style="margin-top: 10px;">
+                                    ${candidate.invitation_message ? candidate.invitation_message.substring(0, 200) + '...' : ''}
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                if (data.evaluated_candidates && data.evaluated_candidates.length > 0) {
+                    html += '<h3 style="margin: 15px 0; color: #1e3c72;">🏆 Top Candidates Ranked:</h3>';
+                    
+                    data.evaluated_candidates.forEach((candidate) => {
+                        const priorityColors = {
+                            'high': '#4caf50',
+                            'medium': '#ff9800',
+                            'low': '#9e9e9e'
+                        };
+                        
+                        html += `
+                            <div class="match-item">
+                                <div class="match-header">
+                                    <div class="match-name">#{candidate.rank} ${candidate.candidate_name}</div>
+                                    <div class="match-score" style="background: ${priorityColors[candidate.priority] || '#1e3c72'}">
+                                        ${(candidate.fit_score * 100).toFixed(0)}% Match
+                                    </div>
+                                </div>
+                                <div style="margin: 10px 0;">
+                                    <span class="badge" style="background: ${candidate.recommendation === 'interview' ? '#4caf50' : candidate.recommendation === 'maybe' ? '#ff9800' : '#9e9e9e'}; color: white;">${candidate.recommendation.toUpperCase()}</span>
+                                    <span class="badge">${candidate.priority} priority</span>
+                                </div>
+                                <div style="margin-top: 10px;">
+                                    <strong style="color: #4caf50;">✓ Strengths:</strong><br>
+                                    ${(candidate.strengths || []).map(s => `<span class="badge">${s}</span>`).join('')}
+                                </div>
+                                <div style="margin-top: 10px;">
+                                    <strong style="color: #ff9800;">⚠ Development Areas:</strong><br>
+                                    ${(candidate.gaps || []).map(g => `<span class="badge">${g}</span>`).join('')}
+                                </div>
+                                <div class="match-rationale" style="margin-top: 10px;">
+                                    <strong>Assessment:</strong> ${candidate.summary}
+                                </div>
+                                <div class="match-intro" style="margin-top: 10px;">
+                                    <strong>Recommended Action:</strong> ${candidate.next_steps}
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                resultsDiv.innerHTML = html;
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Auto-load first feature on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testAutoNetworking();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
